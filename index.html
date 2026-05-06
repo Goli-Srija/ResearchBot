@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ResearchBot — UNITEC</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --brand:#1D4ED8;--bmid:#3B82F6;--blight:#EFF6FF;
+  --green:#0F6E56;--glight:#E1F5EE;
+  --amber:#854F0B;--alight:#FAEEDA;
+  --red:#A32D2D;--rlight:#FCEBEB;
+  --s1:#ffffff;--s2:#f5f5f4;--s3:#f0efed;
+  --t1:#1a1a18;--t2:#6b6b67;
+  --bd:rgba(0,0,0,0.11);--bd2:rgba(0,0,0,0.20);
+  --fh:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+}
+@media(prefers-color-scheme:dark){:root{
+  --s1:#1c1c1a;--s2:#252523;--s3:#2e2e2b;
+  --t1:#f0ede8;--t2:#9b9b96;
+  --bd:rgba(255,255,255,0.11);--bd2:rgba(255,255,255,0.22);
+  --blight:#1e3a8a;
+}}
+html,body{height:100%;font-family:var(--fb);background:var(--s3);color:var(--t1);}
+#loginScreen,#dashScreen{display:none;}
+#loginScreen{min-height:100vh;align-items:center;justify-content:center;padding:2rem 1rem;}
+.lcard{background:var(--s1);border:0.5px solid var(--bd2);border-radius:12px;padding:2.4rem 2rem;width:100%;max-width:420px;box-shadow:0 4px 24px rgba(0,0,0,0.08);}
+.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:1.6rem;}
+.logo-box{width:42px;height:42px;background:var(--brand);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-box svg{width:22px;height:22px;fill:#fff;}
+.logo-text h1{font-family:var(--fh);font-size:17px;font-weight:800;color:var(--t1);line-height:1;}
+.logo-text p{font-size:11px;color:var(--t2);margin-top:3px;}
+.lh{font-family:var(--fh);font-size:23px;font-weight:700;color:var(--t1);margin-bottom:4px;}
+.ls{font-size:13px;color:var(--t2);margin-bottom:1.6rem;line-height:1.5;}
+.rtabs{display:flex;gap:4px;margin-bottom:1.4rem;background:var(--s2);padding:4px;border-radius:8px;}
+.rtab{flex:1;padding:7px;font-size:12px;font-weight:500;border:none;border-radius:6px;cursor:pointer;background:transparent;color:var(--t2);font-family:var(--fb);transition:all .15s;}
+.rtab.on{background:var(--s1);color:var(--t1);border:0.5px solid var(--bd2);}
+.fg{margin-bottom:.9rem;}
+.fl{display:block;font-size:11px;font-weight:500;color:var(--t2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;}
+.fi{width:100%;padding:10px 13px;font-size:14px;font-family:var(--fb);background:var(--s2);border:0.5px solid var(--bd2);border-radius:8px;color:var(--t1);outline:none;transition:border-color .15s,box-shadow .15s;}
+.fi:focus{border-color:var(--bmid);box-shadow:0 0 0 3px rgba(59,130,246,.14);}
+.btn-p{width:100%;padding:11px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;font-family:var(--fb);cursor:pointer;margin-top:.4rem;transition:background .15s,transform .1s;}
+.btn-p:hover{background:#1e40af;}.btn-p:active{transform:scale(.98);}
+.errmsg{font-size:12px;color:var(--red);background:var(--rlight);border:0.5px solid #F09595;padding:9px 13px;border-radius:8px;margin-top:10px;}
+.lfoot{margin-top:1.4rem;text-align:center;font-size:11px;color:var(--t2);border-top:0.5px solid var(--bd);padding-top:1rem;line-height:1.85;}
+#dashScreen{flex-direction:column;height:100vh;overflow:hidden;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 22px;border-bottom:0.5px solid var(--bd);background:var(--s1);flex-shrink:0;}
+.tbl{display:flex;align-items:center;gap:12px;}
+.tlogo{width:32px;height:32px;background:var(--brand);border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.tlogo svg{width:18px;height:18px;fill:#fff;}
+.ttitle{font-family:var(--fh);font-size:16px;font-weight:800;color:var(--t1);}
+.rpill{font-size:10px;font-weight:500;padding:3px 9px;background:var(--s2);border:0.5px solid var(--bd);border-radius:20px;color:var(--t2);}
+.tbr{display:flex;align-items:center;gap:10px;}
+.upill{display:flex;align-items:center;gap:8px;padding:5px 11px;background:var(--s2);border:0.5px solid var(--bd);border-radius:20px;font-size:12px;color:var(--t2);}
+.uav{width:22px;height:22px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff;}
+.btn-lo{padding:6px 14px;font-size:12px;font-weight:500;font-family:var(--fb);border:0.5px solid var(--bd2);background:transparent;color:var(--t2);border-radius:8px;cursor:pointer;transition:all .15s;}
+.btn-lo:hover{background:var(--rlight);color:var(--red);border-color:#F09595;}
+.dbody{display:flex;flex:1;overflow:hidden;}
+.sidebar{width:196px;border-right:0.5px solid var(--bd);background:var(--s1);padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;flex-shrink:0;}
+.ssec{font-size:10px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.07em;padding:8px 10px 4px;margin-top:4px;}
+.sitem{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--t2);cursor:pointer;transition:all .12s;border:none;background:transparent;width:100%;text-align:left;font-family:var(--fb);}
+.sitem svg{width:14px;height:14px;flex-shrink:0;fill:currentColor;}
+.sitem:hover{background:var(--s2);color:var(--t1);}
+.sitem.on{background:var(--blight);color:var(--brand);font-weight:500;}
+.main{flex:1;overflow-y:auto;background:var(--s3);}
+.pg{display:none;padding:24px;}
+.pgh{font-family:var(--fh);font-size:20px;font-weight:700;color:var(--t1);margin-bottom:4px;}
+.pgs{font-size:12px;color:var(--t2);margin-bottom:20px;}
+.card{background:var(--s1);border:0.5px solid var(--bd);border-radius:12px;padding:18px;}
+.cardh{font-size:13px;font-weight:500;color:var(--t1);margin-bottom:14px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.scrd{background:var(--s1);border:0.5px solid var(--bd);border-radius:8px;padding:16px 18px;}
+.slbl{font-size:10px;color:var(--t2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;}
+.sval{font-size:26px;font-weight:500;color:var(--t1);font-family:var(--fh);}
+.sdlt{font-size:11px;color:var(--green);margin-top:4px;}
+.badge{font-size:10px;font-weight:500;padding:2px 9px;border-radius:10px;display:inline-block;}
+.cr{background:var(--glight);color:var(--green);}
+.sr{background:var(--alight);color:var(--amber);}
+.nr{background:var(--rlight);color:var(--red);}
+.trow{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:0.5px solid var(--bd);font-size:12px;color:var(--t1);}
+.trow:last-of-type{border-bottom:none;}
+.ai{display:flex;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--bd);font-size:12px;}
+.ai:last-child{border-bottom:none;}
+.adot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.at{color:var(--t1);line-height:1.5;margin-bottom:1px;}
+.atime{color:var(--t2);font-size:11px;}
+.tnote{font-size:10px;color:var(--t2);margin-top:10px;line-height:1.7;}
+.cwrap{display:flex;flex-direction:column;height:400px;}
+.cmsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--s2);border:0.5px solid var(--bd);border-radius:8px 8px 0 0;}
+.msg{max-width:78%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6;}
+.msg.bot{background:var(--s1);border:0.5px solid var(--bd);color:var(--t1);align-self:flex-start;border-radius:4px 12px 12px 12px;}
+.msg.usr{background:var(--brand);color:#fff;align-self:flex-end;border-radius:12px 4px 12px 12px;}
+.msender{font-size:10px;color:var(--t2);margin-bottom:3px;font-weight:500;}
+.cir{display:flex;gap:8px;padding:10px 12px;background:var(--s1);border:0.5px solid var(--bd);border-top:none;border-radius:0 0 8px 8px;}
+.cinp{flex:1;padding:9px 12px;font-size:13px;font-family:var(--fb);background:var(--s2);border:0.5px solid var(--bd2);border-radius:8px;color:var(--t1);outline:none;}
+.cinp:focus{border-color:var(--bmid);}
+.csend{padding:9px 18px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-size:13px;font-family:var(--fb);cursor:pointer;font-weight:500;}
+.csend:hover{background:#1e40af;}
+.cmic{padding:9px 11px;background:var(--s2);border:0.5px solid var(--bd2);border-radius:8px;cursor:pointer;font-size:15px;}
+.ctyp{font-size:11px;color:var(--t2);font-style:italic;padding:4px 0;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.chip{padding:5px 12px;background:var(--s1);border:0.5px solid var(--bd2);border-radius:20px;font-size:11px;color:var(--t2);cursor:pointer;transition:all .12s;font-family:var(--fb);}
+.chip:hover{background:var(--blight);color:var(--brand);border-color:var(--bmid);}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px;}
+.tcrd{background:var(--s1);border:0.5px solid var(--bd);border-radius:12px;padding:16px;}
+.tcname{font-size:14px;font-weight:500;color:var(--t1);margin-bottom:5px;}
+.tcmeta{font-size:11px;color:var(--t2);margin-bottom:3px;}
+.tcft{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+.bsm{padding:5px 12px;font-size:11px;font-family:var(--fb);border:0.5px solid var(--bd2);background:transparent;color:var(--t2);border-radius:8px;cursor:pointer;}
+.bsm:hover{background:var(--s2);}
+.bsm.bl{border-color:var(--bmid);color:var(--brand);}
+.bsm.bl:hover{background:var(--blight);}
+.stable{width:100%;border-collapse:collapse;font-size:12px;}
+.stable th{text-align:left;padding:8px 12px;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--t2);border-bottom:0.5px solid var(--bd2);font-weight:500;background:var(--s2);}
+.stable td{padding:8px 12px;border-bottom:0.5px solid var(--bd);color:var(--t1);vertical-align:top;}
+.stable tr:last-child td{border-bottom:none;}
+.stable tbody tr:hover td{background:var(--s2);}
+.kpill{display:inline-block;padding:2px 7px;background:var(--blight);color:var(--brand);border-radius:10px;font-size:10px;margin:1px;}
+.mapwrap{position:relative;background:var(--s2);border:0.5px solid var(--bd);border-radius:12px;overflow:hidden;height:330px;margin-bottom:14px;}
+.msvg{width:100%;height:100%;}
+.mleg{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;}
+.mlitem{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2);}
+.mldot{width:10px;height:10px;border-radius:50%;}
+#mapTip{position:absolute;background:var(--s1);border:0.5px solid var(--bd2);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--t1);pointer-events:none;display:none;z-index:10;max-width:200px;line-height:1.6;}
+.crow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:0.5px solid var(--bd);gap:12px;}
+.crow:last-child{border-bottom:none;}
+.clbl{font-size:13px;font-weight:500;color:var(--t1);}
+.csub{font-size:11px;color:var(--t2);margin-top:2px;}
+.tog{width:38px;height:21px;background:#cbd5e1;border-radius:20px;cursor:pointer;position:relative;transition:background .2s;border:none;flex-shrink:0;}
+.tog.on{background:var(--brand);}
+.tog::after{content:'';width:17px;height:17px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.15);}
+.tog.on::after{transform:translateX(17px);}
+.icfg{padding:7px 10px;font-size:12px;font-family:var(--fb);background:var(--s2);border:0.5px solid var(--bd2);border-radius:8px;color:var(--t1);outline:none;width:190px;}
+.icfg:focus{border-color:var(--bmid);}
+.btnsave{padding:8px 20px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-size:13px;font-family:var(--fb);cursor:pointer;font-weight:500;margin-top:14px;transition:background .15s;}
+.btnsave:hover{background:#1e40af;}
+.sbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:16px;}
+.sbar.ok{background:var(--glight);color:var(--green);}
+.sdot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.sech{font-size:13px;font-weight:500;color:var(--t1);margin-bottom:10px;padding-bottom:8px;border-bottom:0.5px solid var(--bd2);}
+.phdr{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+.pav{width:58px;height:58px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;font-family:var(--fh);}
+.pname{font-family:var(--fh);font-size:18px;font-weight:700;color:var(--t1);}
+.prole{font-size:12px;color:var(--t2);margin-top:3px;}
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.iitem label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--t2);margin-bottom:5px;font-weight:500;}
+.ival{font-size:13px;color:var(--t1);padding:9px 12px;background:var(--s2);border:0.5px solid var(--bd);border-radius:8px;}
+#loModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:999;align-items:center;justify-content:center;}
+.locard{background:var(--s1);border:0.5px solid var(--bd2);border-radius:12px;padding:2rem;width:310px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.18);}
+.loico{width:44px;height:44px;background:var(--rlight);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .9rem;}
+.loico svg{width:20px;height:20px;fill:var(--red);}
+.locard h3{font-family:var(--fh);font-size:17px;font-weight:700;color:var(--t1);margin-bottom:7px;}
+.locard p{font-size:13px;color:var(--t2);margin-bottom:1.4rem;line-height:1.6;}
+.mbtns{display:flex;gap:8px;}
+.btncancel{flex:1;padding:10px;border:0.5px solid var(--bd2);background:transparent;color:var(--t2);border-radius:8px;font-size:13px;cursor:pointer;font-family:var(--fb);}
+.btncancel:hover{background:var(--s2);}
+.btnconfirm{flex:1;padding:10px;background:#DC2626;border:none;color:#fff;border-radius:8px;font-size:13px;cursor:pointer;font-family:var(--fb);font-weight:500;}
+.btnconfirm:hover{background:#b91c1c;}
+@media(max-width:680px){.sidebar{display:none;}.g2{grid-template-columns:1fr;}.g3{grid-template-columns:1fr 1fr;}.igrid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="lcard">
+    <div class="logo-row">
+      <div class="logo-box"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>
+      <div class="logo-text"><h1>ResearchBot</h1><p>Universidad Tecnológica Centroamericana (UNITEC)</p></div>
+    </div>
+    <p class="lh">Welcome back</p>
+    <p class="ls">Sign in to access the research topic validation assistant and dashboard.</p>
+    <div class="rtabs">
+      <button class="rtab on" id="rtStudent" onclick="setRole('student')">Student</button>
+      <button class="rtab" id="rtAdvisor" onclick="setRole('advisor')">Advisor</button>
+      <button class="rtab" id="rtAdmin" onclick="setRole('admin')">Admin</button>
+    </div>
+    <div class="fg"><label class="fl">University ID / Email</label><input id="emailInp" class="fi" type="text" placeholder="20211234@unitec.edu" autocomplete="username"/></div>
+    <div class="fg"><label class="fl">Password</label><input id="passInp" class="fi" type="password" placeholder="••••••••" autocomplete="current-password"/></div>
+    <button class="btn-p" onclick="doLogin()">Sign in</button>
+    <div id="loginErr" class="errmsg" style="display:none;">Invalid credentials — please try again.</div>
+    <div class="lfoot">Student: <strong>20211234@unitec.edu</strong> / <strong>student123</strong><br/>Advisor: <strong>advisor@unitec.edu</strong> / <strong>advisor123</strong><br/>Admin: <strong>admin@unitec.edu</strong> / <strong>admin123</strong><br/><br/>Powered by WIT.AI · 50 Scopus indexed articles</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashScreen">
+  <div class="topbar">
+    <div class="tbl">
+      <div class="tlogo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></div>
+      <span class="ttitle">ResearchBot</span>
+      <span class="rpill" id="rolePill">Student</span>
+    </div>
+    <div class="tbr">
+      <div class="upill"><div class="uav" id="uavEl">JS</div><span id="unameEl">Joel S.</span></div>
+      <button class="btn-lo" onclick="askLogout()">Sign out</button>
+    </div>
+  </div>
+  <div class="dbody">
+    <div class="sidebar">
+      <div class="ssec">Main</div>
+      <button class="sitem on" id="sb0" onclick="showPage(0)"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Dashboard</button>
+      <button class="sitem" id="sb1" onclick="showPage(1)"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>Chatbot</button>
+      <button class="sitem" id="sb2" onclick="showPage(2)"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>Campus Map</button>
+      <div class="ssec">Research</div>
+      <button class="sitem" id="sb3" onclick="showPage(3)"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>My Topics</button>
+      <button class="sitem" id="sb4" onclick="showPage(4)"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Scopus Articles</button>
+      <button class="sitem" id="sb5" onclick="showPage(5)"><svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>WIT.AI Config</button>
+      <div class="ssec">Account</div>
+      <button class="sitem" id="sb6" onclick="showPage(6)"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Profile</button>
+      <button class="sitem" id="sb7" onclick="showPage(7)"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>Settings</button>
+    </div>
+    <div class="main" id="mainArea">
+
+      <!-- PAGE 0: DASHBOARD -->
+      <div id="pg0" class="pg">
+        <p class="pgh" id="welcomeMsg">Good morning, Joel</p>
+        <p class="pgs">Research topic validation dashboard · Semester 2024-2 · WIT.AI powered</p>
+        <div class="g3">
+          <div class="scrd"><p class="slbl">Topics Queried</p><p class="sval">9</p><p class="sdlt">+3 this week</p></div>
+          <div class="scrd"><p class="slbl">Recommended</p><p class="sval">4</p><p class="sdlt">IoT, ML, Neural net…</p></div>
+          <div class="scrd"><p class="slbl">Scopus Articles</p><p class="sval">50</p><p class="sdlt">AI-focused journals</p></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <p class="cardh">Experiment results — Topic validation (Table I)</p>
+            <div class="trow"><span>Internet of Things</span><span class="badge cr">CR</span></div>
+            <div class="trow"><span>Machine learning</span><span class="badge cr">CR</span></div>
+            <div class="trow"><span>Machine learning (2nd query)</span><span class="badge sr">SR</span></div>
+            <div class="trow"><span>Neural network</span><span class="badge cr">CR</span></div>
+            <div class="trow"><span>Solar irradiation</span><span class="badge cr">CR</span></div>
+            <div class="trow"><span>Climate change</span><span class="badge nr">NR</span></div>
+            <div class="trow"><span>Water</span><span class="badge nr">NR</span></div>
+            <div class="trow"><span>Thermosolar furnace</span><span class="badge nr">NR</span></div>
+            <div class="trow"><span>Robotics</span><span class="badge nr">NR</span></div>
+            <div class="trow"><span>Direct kinetics</span><span class="badge nr">NR</span></div>
+            <p class="tnote">CR = Complete recommended · SR = Slightly recommended · NR = Not recommended<br/>Trained on AI/ML-focused Scopus journals; off-domain topics return NR.</p>
+          </div>
+          <div class="card">
+            <p class="cardh">Recent chatbot activity</p>
+            <div class="ai"><div class="adot" style="background:#3B82F6"></div><div><p class="at">Query: "Papers about machine learning classification"</p><p class="atime">Today, 10:24 AM · Result: <strong>CR</strong></p></div></div>
+            <div class="ai"><div class="adot" style="background:#0F6E56"></div><div><p class="at">Query: "State of the art for IoT sensor fusion"</p><p class="atime">Today, 09:47 AM · Result: <strong>CR</strong></p></div></div>
+            <div class="ai"><div class="adot" style="background:#BA7517"></div><div><p class="at">Query: "Climate change mitigation strategies"</p><p class="atime">Yesterday, 03:12 PM · Result: <strong>NR</strong></p></div></div>
+            <div class="ai"><div class="adot" style="background:#A32D2D"></div><div><p class="at">Query: "Robotics path planning algorithms"</p><p class="atime">Yesterday, 11:05 AM · Result: <strong>NR</strong></p></div></div>
+            <div class="ai"><div class="adot" style="background:#3B82F6"></div><div><p class="at">Query: "Neural network optimization techniques"</p><p class="atime">Mon, Mar 16 · Result: <strong>CR</strong></p></div></div>
+            <div class="ai"><div class="adot" style="background:#854F0B"></div><div><p class="at">Query: "Machine learning in healthcare diagnostics"</p><p class="atime">Mon, Mar 16 · Result: <strong>SR</strong></p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 1: CHATBOT -->
+      <div id="pg1" class="pg">
+        <p class="pgh">Chatbot — Research Topic Validator</p>
+        <p class="pgs">Ask in natural language. Type a topic keyword to validate it against our 50 Scopus articles.</p>
+        <p style="font-size:12px;color:var(--t2);margin-bottom:8px;">Quick suggestions:</p>
+        <div class="chips">
+          <span class="chip" onclick="chipSend(this)">Machine learning in healthcare</span>
+          <span class="chip" onclick="chipSend(this)">Neural network optimization</span>
+          <span class="chip" onclick="chipSend(this)">IoT smart sensors</span>
+          <span class="chip" onclick="chipSend(this)">Deep learning image recognition</span>
+          <span class="chip" onclick="chipSend(this)">Robotics path planning</span>
+          <span class="chip" onclick="chipSend(this)">Climate change analysis</span>
+        </div>
+        <div class="cwrap">
+          <div class="cmsgs" id="chatBox"></div>
+          <p class="ctyp" id="typingEl" style="display:none;">ResearchBot is typing…</p>
+          <div class="cir">
+            <button class="cmic" id="micBtn" onclick="doMic()" title="Voice input">🎤</button>
+            <input id="chatInp" class="cinp" type="text" placeholder="Type a research topic e.g. 'machine learning'…"/>
+            <button class="csend" onclick="sendChat()">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 2: CAMPUS MAP -->
+      <div id="pg2" class="pg">
+        <p class="pgh">Campus Map</p>
+        <p class="pgs">Interactive map of UNITEC San Pedro Sula campus. Click any building for details.</p>
+        <div class="mapwrap">
+          <svg class="msvg" viewBox="0 0 700 310" xmlns="http://www.w3.org/2000/svg">
+            <rect width="700" height="310" fill="#dde8d4" rx="6"/>
+            <rect x="0" y="140" width="700" height="20" fill="#c8c7bf" opacity=".75"/>
+            <rect x="335" y="0" width="20" height="310" fill="#c8c7bf" opacity=".75"/>
+            <text x="160" y="155" text-anchor="middle" fill="#888" font-size="9" font-family="DM Sans,sans-serif">Main Road</text>
+            <text x="540" y="155" text-anchor="middle" fill="#888" font-size="9" font-family="DM Sans,sans-serif">East Road</text>
+            <g style="cursor:pointer" onclick="mapTip(event,'Block A — Lectures &amp; Admin\nGround floor chatbot kiosk\nMon–Fri 7am–9pm')">
+              <rect x="35" y="25" width="130" height="88" rx="5" fill="#4A7FC1" opacity=".92"/>
+              <text x="100" y="67" text-anchor="middle" fill="#fff" font-size="12" font-family="DM Sans,sans-serif" font-weight="600">Block A</text>
+              <text x="100" y="83" text-anchor="middle" fill="#cfe1f7" font-size="10" font-family="DM Sans,sans-serif">Lectures &amp; Admin</text>
+            </g>
+            <g style="cursor:pointer" onclick="mapTip(event,'Engineering Lab\nRobotics · AI · Electronics\nMon–Fri 8am–8pm')">
+              <rect x="192" y="25" width="120" height="88" rx="5" fill="#2D7D5F" opacity=".92"/>
+              <text x="252" y="67" text-anchor="middle" fill="#fff" font-size="12" font-family="DM Sans,sans-serif" font-weight="600">Eng. Lab</text>
+              <text x="252" y="83" text-anchor="middle" fill="#b8e8d8" font-size="10" font-family="DM Sans,sans-serif">Robotics · AI</text>
+            </g>
+            <g style="cursor:pointer" onclick="mapTip(event,'Faculty of Engineering\nAdvisors · Dean Office\nChatbot kiosk in corridor')">
+              <rect x="380" y="25" width="138" height="88" rx="5" fill="#1D4ED8" opacity=".92"/>
+              <text x="449" y="62" text-anchor="middle" fill="#fff" font-size="12" font-family="DM Sans,sans-serif" font-weight="600">Engineering</text>
+              <text x="449" y="78" text-anchor="middle" fill="#bdd0f9" font-size="10" font-family="DM Sans,sans-serif">Faculty</text>
+            </g>
+            <g style="cursor:pointer" onclick="mapTip(event,'Cafeteria\nOpen 7am–6pm\nDaily menu available')">
+              <rect x="542" y="25" width="118" height="88" rx="5" fill="#78716C" opacity=".82"/>
+              <text x="601" y="67" text-anchor="middle" fill="#fff" font-size="12" font-family="DM Sans,sans-serif" font-weight="600">Cafeteria</text>
+              <text x="601" y="83" text-anchor="middle" fill="#e5e4e2" font-size="10" font-family="DM Sans,sans-serif">7am – 6pm</text>
+            </g>
+            <g style="cursor:pointer" onclick="mapTip(event,'Library\nScopus · IEEE Xplore\nChatbot kiosk at entrance')">
+              <rect x="35" y="183" width="130" height="88" rx="5" fill="#7B5EA7" opacity=".92"/>
+              <text x="100" y="225" text-anchor="middle" fill="#fff" font-size="12" font-family="DM Sans,sans-serif" font-weight="600">Library</text>
+              <text x="100" y="241" text-anchor="middle" fill="#ddd0f5" font-size="10" font-family="DM Sans,sans-serif">Scopus · IEEE</text>
+            </g>
+            <g style="cursor:pointer" onclick="mapTip(event,'Computer Centre\nWIT.AI Servers · ResearchBot\nServer room on floor 2')">
+              <rect x="192" y="183" width="120" height="88" rx="5" fill="#B85C1A" opacity=".92"/>
+              <text x="252" y="220" text-anchor="middle" fill="#fff" font-size="12" font-family="DM Sans,sans-serif" font-weight="600">Computer Ctr</text>
+              <text x="252" y="237" text-anchor="middle" fill="#fdd8b8" font-size="10" font-family="DM Sans,sans-serif">WIT.AI Servers</text>
+            </g>
+            <g style="cursor:pointer" onclick="mapTip(event,'Auditorium\nCapacity: 400 seats\nConferences &amp; graduation')">
+              <rect x="380" y="183" width="138" height="88" rx="5" fill="#0F6E56" opacity=".92"/>
+              <text x="449" y="225" text-anchor="middle" fill="#fff" font-size="12" font-family="DM Sans,sans-serif" font-weight="600">Auditorium</text>
+              <text x="449" y="241" text-anchor="middle" fill="#b8e8d8" font-size="10" font-family="DM Sans,sans-serif">Capacity 400</text>
+            </g>
+            <g style="cursor:pointer" onclick="mapTip(event,'Health Centre\nStudent Services\nMon–Fri 8am–5pm')">
+              <rect x="542" y="183" width="118" height="88" rx="5" fill="#C44B4B" opacity=".82"/>
+              <text x="601" y="225" text-anchor="middle" fill="#fff" font-size="12" font-family="DM Sans,sans-serif" font-weight="600">Health Ctr</text>
+              <text x="601" y="241" text-anchor="middle" fill="#fdd" font-size="10" font-family="DM Sans,sans-serif">Students</text>
+            </g>
+            <polygon points="345,285 330,308 360,308" fill="#1D4ED8" opacity=".85"/>
+            <text x="345" y="305" text-anchor="middle" fill="#fff" font-size="9" font-family="DM Sans,sans-serif" font-weight="700">ENTRANCE</text>
+          </svg>
+          <div id="mapTip"></div>
+        </div>
+        <div class="mleg">
+          <div class="mlitem"><div class="mldot" style="background:#4A7FC1"></div>Academic Block</div>
+          <div class="mlitem"><div class="mldot" style="background:#2D7D5F"></div>Laboratory</div>
+          <div class="mlitem"><div class="mldot" style="background:#7B5EA7"></div>Library</div>
+          <div class="mlitem"><div class="mldot" style="background:#1D4ED8"></div>Faculty Office</div>
+          <div class="mlitem"><div class="mldot" style="background:#B85C1A"></div>Computer Centre</div>
+          <div class="mlitem"><div class="mldot" style="background:#78716C"></div>Services</div>
+        </div>
+        <p style="font-size:11px;color:var(--t2);margin-top:10px;">Chatbot voice kiosks: Block A lobby · Library entrance · Engineering Faculty corridor</p>
+      </div>
+
+      <!-- PAGE 3: MY TOPICS -->
+      <div id="pg3" class="pg">
+        <p class="pgh">My Topics</p>
+        <p class="pgs">Track your research topic queries and validation results. Status is auto-determined by WIT.AI.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+          <div style="flex:1;min-width:220px;">
+            <label class="fl">New research topic</label>
+            <input id="topicInp" class="fi" type="text" placeholder="e.g. machine learning in agriculture…"/>
+          </div>
+          <button class="btn-p" style="width:auto;padding:10px 20px;margin-top:0;" onclick="addTopic()">+ Validate</button>
+        </div>
+        <div class="tgrid" id="topicGrid"></div>
+      </div>
+
+      <!-- PAGE 4: SCOPUS ARTICLES -->
+      <div id="pg4" class="pg">
+        <p class="pgh">Scopus Articles</p>
+        <p class="pgs">50 IEEE/Scopus articles used to train the WIT.AI chatbot knowledge base.</p>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <input id="scopQ" class="fi" style="max-width:290px;" type="text" placeholder="Search title or keyword…" oninput="filterScopus()"/>
+          <select id="scopF" class="fi" style="max-width:175px;" onchange="filterScopus()">
+            <option value="">All topics</option>
+            <option value="machine learning">Machine Learning</option>
+            <option value="iot">IoT</option>
+            <option value="neural">Neural Networks</option>
+            <option value="chatbot">Chatbot / NLP</option>
+            <option value="deep learning">Deep Learning</option>
+          </select>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="stable"><thead><tr><th style="width:34px">#</th><th>Title</th><th>Journal</th><th>Year</th><th>Keywords</th></tr></thead>
+          <tbody id="scopBody"></tbody></table>
+        </div>
+        <p style="font-size:11px;color:var(--t2);margin-top:8px;" id="scopCount">Showing 20 articles</p>
+      </div>
+
+      <!-- PAGE 5: WIT.AI CONFIG -->
+      <div id="pg5" class="pg">
+        <p class="pgh">WIT.AI Configuration</p>
+        <p class="pgs">Manage the natural language interpreter, training parameters, and entity settings.</p>
+        <div class="sbar ok" id="witBar"><div class="sdot"></div>WIT.AI interpreter connected · Last sync: Today 08:30 AM</div>
+        <div class="g2" style="margin-bottom:14px;">
+          <div class="card">
+            <p class="cardh">Interpreter Settings</p>
+            <div class="crow"><div><p class="clbl">Voice input (speech-to-text)</p><p class="csub">Allow microphone queries via Web Speech API</p></div><button class="tog on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="crow"><div><p class="clbl">Real-time knowledge base sync</p><p class="csub">Auto-update chatbot when articles are added</p></div><button class="tog on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="crow"><div><p class="clbl">Confidence threshold filter (&gt;70%)</p><p class="csub">Only return results above 70% confidence</p></div><button class="tog" onclick="this.classList.toggle('on')"></button></div>
+            <div class="crow"><div><p class="clbl">Download state-of-the-art PDFs</p><p class="csub">Allow students to download matched articles</p></div><button class="tog on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="crow"><div><p class="clbl">Proactive topic suggestions</p><p class="csub">Bot suggests alternatives on NR result</p></div><button class="tog" onclick="this.classList.toggle('on')"></button></div>
+          </div>
+          <div class="card">
+            <p class="cardh">Training Parameters</p>
+            <div class="crow"><div><p class="clbl">WIT.AI App Token</p><p class="csub">Bearer token for API auth</p></div><input class="icfg" type="password" value="UNITEC_WIT_2024"/></div>
+            <div class="crow"><div><p class="clbl">Max intents</p><p class="csub">Intent labels in knowledge base</p></div><input class="icfg" type="number" value="6" min="1" max="50"/></div>
+            <div class="crow"><div><p class="clbl">Training articles</p><p class="csub">Scopus articles in model</p></div><input class="icfg" type="number" value="50" min="1"/></div>
+            <div class="crow"><div><p class="clbl">Language</p><p class="csub">NLP processing language</p></div><select class="icfg"><option>English</option><option>Spanish</option><option>Bilingual</option></select></div>
+            <button class="btnsave" onclick="saveWit()">Save configuration</button>
+          </div>
+        </div>
+        <div class="card">
+          <p class="cardh">Registered Entities (Intents)</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <span style="padding:5px 14px;background:var(--blight);color:var(--brand);border-radius:20px;font-size:12px;">cbot_download_paper</span>
+            <span style="padding:5px 14px;background:var(--blight);color:var(--brand);border-radius:20px;font-size:12px;">cbot_info</span>
+            <span style="padding:5px 14px;background:var(--blight);color:var(--brand);border-radius:20px;font-size:12px;">cbot_object</span>
+            <span style="padding:5px 14px;background:var(--blight);color:var(--brand);border-radius:20px;font-size:12px;">cbot_paper</span>
+            <span style="padding:5px 14px;background:var(--blight);color:var(--brand);border-radius:20px;font-size:12px;">cbot_paper_name</span>
+            <span style="padding:5px 14px;background:var(--blight);color:var(--brand);border-radius:20px;font-size:12px;">cbot_question</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 6: PROFILE -->
+      <div id="pg6" class="pg">
+        <p class="pgh">My Profile</p>
+        <p class="pgs">Your UNITEC academic account information.</p>
+        <div class="card" style="max-width:580px;">
+          <div class="phdr">
+            <div class="pav" id="profAv">JS</div>
+            <div><p class="pname" id="profName">Joel Ramiro Caballero</p><p class="prole" id="profRole">Student · Faculty of Engineering</p></div>
+          </div>
+          <div class="igrid">
+            <div class="iitem"><label>Student ID</label><div class="ival" id="profId">20211234</div></div>
+            <div class="iitem"><label>Email</label><div class="ival" id="profEmail">20211234@unitec.edu</div></div>
+            <div class="iitem"><label>Campus</label><div class="ival">San Pedro Sula, Honduras</div></div>
+            <div class="iitem"><label>Department</label><div class="ival">Faculty of Engineering</div></div>
+            <div class="iitem"><label>Semester</label><div class="ival">2024 — Semester 2</div></div>
+            <div class="iitem"><label>Advisor</label><div class="ival">Eng. José Luis Ordóñez</div></div>
+            <div class="iitem"><label>Topics queried</label><div class="ival">9</div></div>
+            <div class="iitem"><label>Status</label><div class="ival" style="color:var(--green);font-weight:500;">Active</div></div>
+          </div>
+          <button class="btnsave" style="margin-top:16px;">Edit profile</button>
+        </div>
+      </div>
+
+      <!-- PAGE 7: SETTINGS -->
+      <div id="pg7" class="pg">
+        <p class="pgh">Settings</p>
+        <p class="pgs">Customize notifications, chatbot behaviour, display, and security preferences.</p>
+        <div style="max-width:580px;display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <p class="sech">Notifications</p>
+            <div class="crow"><span>Email alerts for new Scopus articles</span><button class="tog on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="crow"><span>Weekly research digest</span><button class="tog" onclick="this.classList.toggle('on')"></button></div>
+            <div class="crow"><span>Advisor reply notifications</span><button class="tog on" onclick="this.classList.toggle('on')"></button></div>
+          </div>
+          <div class="card">
+            <p class="sech">Chatbot Preferences</p>
+            <div class="crow"><span>Show confidence score in responses</span><button class="tog on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="crow"><span>Enable voice output (text-to-speech)</span><button class="tog" onclick="this.classList.toggle('on')"></button></div>
+            <div class="crow"><span>Save chat history between sessions</span><button class="tog on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="crow"><span>Auto-suggest related topics on NR result</span><button class="tog on" onclick="this.classList.toggle('on')"></button></div>
+          </div>
+          <div class="card">
+            <p class="sech">Display</p>
+            <div class="crow"><span>Language</span><select class="icfg"><option>English</option><option>Español</option></select></div>
+            <div class="crow"><span>Results per page</span><select class="icfg"><option>10</option><option>25</option><option>50</option></select></div>
+          </div>
+          <div class="card">
+            <p class="sech">Security</p>
+            <div class="crow"><span>Two-factor authentication</span><button class="tog" onclick="this.classList.toggle('on')"></button></div>
+            <div class="crow"><span>Auto logout after 30 minutes</span><button class="tog on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="crow"><span style="color:var(--red);cursor:pointer" onclick="askLogout()">Sign out of all devices</span><span style="font-size:11px;color:var(--t2)">Last login: Today 08:15 AM</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- LOGOUT MODAL -->
+<div id="loModal">
+  <div class="locard">
+    <div class="loico"><svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg></div>
+    <h3>Sign out?</h3>
+    <p>You'll need to sign back in to access your research dashboard and chatbot history.</p>
+    <div class="mbtns">
+      <button class="btncancel" onclick="closeModal()">Cancel</button>
+      <button class="btnconfirm" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var ROLE='student';
+var USERS={
+  student:{id:'20211234@unitec.edu',pw:'student123',name:'Joel Ramiro Caballero',short:'Joel S.',av:'JS',label:'Student',email:'20211234@unitec.edu',sid:'20211234'},
+  advisor:{id:'advisor@unitec.edu', pw:'advisor123',name:'María Alicia Reyes',   short:'María R.',av:'MR',label:'Advisor',email:'advisor@unitec.edu', sid:'ADV-001'},
+  admin:  {id:'admin@unitec.edu',   pw:'admin123',  name:'Admin User',           short:'Admin',   av:'AD',label:'Admin',  email:'admin@unitec.edu',   sid:'ADM-001'}
+};
+function setRole(role){
+  ROLE=role;
+  ['student','advisor','admin'].forEach(function(r){document.getElementById('rt'+r.charAt(0).toUpperCase()+r.slice(1)).classList.remove('on');});
+  document.getElementById('rt'+role.charAt(0).toUpperCase()+role.slice(1)).classList.add('on');
+  var ph={student:'20211234@unitec.edu',advisor:'advisor@unitec.edu',admin:'admin@unitec.edu'};
+  document.getElementById('emailInp').placeholder=ph[role];
+}
+function doLogin(){
+  var email=document.getElementById('emailInp').value.trim();
+  var pw=document.getElementById('passInp').value;
+  var u=USERS[ROLE];
+  var err=document.getElementById('loginErr');
+  if(email===u.id&&pw===u.pw){
+    err.style.display='none';
+    document.getElementById('uavEl').textContent=u.av;
+    document.getElementById('unameEl').textContent=u.short;
+    document.getElementById('rolePill').textContent=u.label;
+    document.getElementById('profAv').textContent=u.av;
+    document.getElementById('profName').textContent=u.name;
+    document.getElementById('profRole').textContent=u.label+' · Faculty of Engineering';
+    document.getElementById('profId').textContent=u.sid;
+    document.getElementById('profEmail').textContent=u.email;
+    var h=new Date().getHours();
+    var g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+    document.getElementById('welcomeMsg').textContent=g+', '+u.name.split(' ')[0];
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('dashScreen').style.display='flex';
+    initChat(); initTopics(); initScopus(); showPage(0);
+  } else { err.style.display='block'; }
+}
+document.getElementById('passInp').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+document.getElementById('emailInp').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+window.onload=function(){document.getElementById('loginScreen').style.display='flex';};
+
+function showPage(n){
+  for(var i=0;i<8;i++){
+    document.getElementById('pg'+i).style.display='none';
+    document.getElementById('sb'+i).classList.remove('on');
+  }
+  document.getElementById('pg'+n).style.display='block';
+  document.getElementById('sb'+n).classList.add('on');
+  document.getElementById('mainArea').scrollTop=0;
+}
+
+var BOT={
+  'machine learning':'✅ <strong>Completely Recommended (CR)</strong><br/>Machine learning is extensively covered — classification, regression, healthcare. Confidence: 94%',
+  'neural network':'✅ <strong>Completely Recommended (CR)</strong><br/>Neural networks are strongly represented including deep architectures. Confidence: 91%',
+  'iot':'✅ <strong>Completely Recommended (CR)</strong><br/>Internet of Things is a core topic — sensor fusion, smart buildings. Confidence: 89%',
+  'internet of things':'✅ <strong>Completely Recommended (CR)</strong><br/>IoT appears in multiple indexed articles. Great engineering thesis topic. Confidence: 89%',
+  'deep learning':'✅ <strong>Completely Recommended (CR)</strong><br/>Deep learning spans several articles in our corpus. Excellent topic. Confidence: 88%',
+  'solar':'✅ <strong>Completely Recommended (CR)</strong><br/>Solar irradiation forecasting with AI/ML is covered. Confidence: 82%',
+  'chatbot':'✅ <strong>Completely Recommended (CR)</strong><br/>Chatbot development is directly relevant — NLP, WIT.AI, frameworks. Confidence: 96%',
+  'artificial intelligence':'✅ <strong>Completely Recommended (CR)</strong><br/>AI is the primary domain of our entire Scopus corpus. Confidence: 97%',
+  'robotics':'❌ <strong>Not Recommended (NR)</strong><br/>Robotics is outside our AI-focused training set. Try "machine learning for robot control". Confidence: 15%',
+  'climate':'❌ <strong>Not Recommended (NR)</strong><br/>Climate change is not in our current journal corpus. Confidence: 8%',
+  'water':'❌ <strong>Not Recommended (NR)</strong><br/>Water management is outside the training scope. Confidence: 6%',
+  'thermosolar':'❌ <strong>Not Recommended (NR)</strong><br/>Thermosolar topics are absent from the 50 articles. Confidence: 5%',
+  'hello':'Hello! Ask me about a research topic like "machine learning" or "IoT" to validate it.',
+  'hi':'Hi! I\'m ready to validate research topics. Try "neural network" or "IoT sensor fusion".',
+  'how many':'I am trained on <strong>50 Scopus-indexed IEEE articles</strong> focused on AI, ML, IoT, Neural Networks, and Chatbots.',
+  'where':'📍 Chatbot kiosks are at <strong>Block A (lobby)</strong>, <strong>Library entrance</strong>, and <strong>Engineering Faculty</strong> corridor.'
+};
+function getBotReply(msg){
+  var m=msg.toLowerCase();
+  for(var k in BOT){if(m.indexOf(k)!==-1)return BOT[k];}
+  return '⚠️ <strong>Slightly Recommended (SR)</strong><br/>Partial match found. Refine with terms like "machine learning", "neural network", or "IoT". Confidence: 45%';
+}
+function addMsg(html,type){
+  var box=document.getElementById('chatBox');
+  var d=document.createElement('div');
+  d.className='msg '+type;
+  if(type==='bot')d.innerHTML='<p class="msender">ResearchBot · WIT.AI</p>'+html;
+  else d.textContent=html;
+  box.appendChild(d);
+  box.scrollTop=box.scrollHeight;
+}
+function sendChat(){
+  var inp=document.getElementById('chatInp');
+  var txt=inp.value.trim();
+  if(!txt)return;
+  addMsg(txt,'usr');
+  inp.value='';
+  var ty=document.getElementById('typingEl');
+  ty.style.display='block';
+  setTimeout(function(){ty.style.display='none';addMsg(getBotReply(txt),'bot');},850);
+}
+function chipSend(el){document.getElementById('chatInp').value=el.textContent;sendChat();}
+function initChat(){
+  document.getElementById('chatBox').innerHTML='';
+  addMsg('Hi! I\'m your research topic validation assistant trained on 50 Scopus-indexed articles. Type a topic keyword and I\'ll validate it for your engineering project.','bot');
+}
+document.getElementById('chatInp').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat();});
+function doMic(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('Speech recognition needs Chrome browser.');return;}
+  var r=new SR();r.lang='en-US';r.start();
+  document.getElementById('micBtn').textContent='🔴';
+  r.onresult=function(e){document.getElementById('chatInp').value=e.results[0][0].transcript;document.getElementById('micBtn').textContent='🎤';sendChat();};
+  r.onerror=function(){document.getElementById('micBtn').textContent='🎤';};
+  r.onend=function(){document.getElementById('micBtn').textContent='🎤';};
+}
+
+function mapTip(e,text){
+  var tip=document.getElementById('mapTip');
+  var wrap=tip.parentElement.getBoundingClientRect();
+  var x=e.clientX-wrap.left+12;
+  var y=e.clientY-wrap.top-80;
+  if(x>wrap.width-210)x=wrap.width-215;
+  if(y<5)y=e.clientY-wrap.top+12;
+  tip.style.left=x+'px';tip.style.top=y+'px';tip.style.display='block';
+  tip.innerHTML=text.replace(/\n/g,'<br/>');
+  clearTimeout(tip._t);tip._t=setTimeout(function(){tip.style.display='none';},3000);
+}
+
+var TOPICS=[
+  {name:'Machine learning classification',status:'cr',date:'Today'},
+  {name:'IoT sensor fusion',status:'cr',date:'Today'},
+  {name:'Neural network optimization',status:'cr',date:'Mar 16'},
+  {name:'Climate change mitigation',status:'nr',date:'Yesterday'},
+  {name:'Robotics path planning',status:'nr',date:'Yesterday'},
+  {name:'ML in healthcare diagnostics',status:'sr',date:'Mar 16'}
+];
+var STATUS_LBL={cr:'Completely Recommended',sr:'Slightly Recommended',nr:'Not Recommended'};
+var STATUS_COLOR={cr:'var(--green)',sr:'var(--amber)',nr:'var(--red)'};
+var CR_KEYS=['machine learning','neural','iot','internet of things','deep learning','solar','chatbot','artificial intelligence','nlp','computer vision'];
+var NR_KEYS=['robotics','climate','water','thermosolar','direct kinetics'];
+function initTopics(){renderTopics();}
+function renderTopics(){
+  var g=document.getElementById('topicGrid');
+  if(!TOPICS.length){g.innerHTML='<p style="color:var(--t2);font-size:13px;">No topics yet. Add one above.</p>';return;}
+  g.innerHTML=TOPICS.map(function(t,i){
+    return '<div class="tcrd"><p class="tcname">'+t.name+'</p>'
+      +'<p class="tcmeta" style="color:'+STATUS_COLOR[t.status]+';font-weight:500;">'+STATUS_LBL[t.status]+'</p>'
+      +'<p class="tcmeta">Queried: '+t.date+'</p>'
+      +'<div class="tcft"><button class="bsm bl" onclick="topicToChat('+i+')">Ask chatbot ↗</button>'
+      +'<button class="bsm" onclick="removeTopic('+i+')">Remove</button></div></div>';
+  }).join('');
+}
+function addTopic(){
+  var inp=document.getElementById('topicInp');
+  var val=inp.value.trim();if(!val)return;
+  var m=val.toLowerCase();var st='sr';
+  for(var i=0;i<CR_KEYS.length;i++){if(m.indexOf(CR_KEYS[i])!==-1){st='cr';break;}}
+  if(st==='sr')for(var j=0;j<NR_KEYS.length;j++){if(m.indexOf(NR_KEYS[j])!==-1){st='nr';break;}}
+  TOPICS.unshift({name:val,status:st,date:'Just now'});
+  inp.value='';renderTopics();
+}
+function removeTopic(i){TOPICS.splice(i,1);renderTopics();}
+function topicToChat(i){document.getElementById('chatInp').value=TOPICS[i].name;showPage(1);setTimeout(sendChat,100);}
+
+var ARTICLES=[
+  {t:'Advantages and Constraints of a Hybrid Model K-12 E-Learning Assistant Chatbot',j:'IEEE Access',y:2020,k:['chatbot','e-learning','K-12']},
+  {t:'Using the SOCIO Chatbot for UML Modeling: A Second Family of Experiments on Usability',j:'IEEE Access',y:2022,k:['chatbot','UML','usability']},
+  {t:'Xatkit: A Multimodal Low-Code Chatbot Development Framework',j:'IEEE Access',y:2020,k:['chatbot','low-code','NLP']},
+  {t:'KBot: A Knowledge Graph Based ChatBot for Natural Language Understanding',j:'IEEE Access',y:2020,k:['chatbot','knowledge graph','NLU']},
+  {t:'An AI-Based Medical Chatbot Model for Infectious Disease Prediction',j:'IEEE Access',y:2022,k:['chatbot','AI','healthcare']},
+  {t:'Bio-Inspiring Learning Style Chatbot Inventory Using Brain Computing Interface',j:'IEEE Access',y:2020,k:['chatbot','BCI','e-learning']},
+  {t:'Marginal Deep Architecture: Stacking Feature Learning Modules',j:'IEEE Access',y:2019,k:['deep learning','neural network','architecture']},
+  {t:'A Conversation-Driven Approach for Chatbot Management',j:'IEEE Access',y:2022,k:['chatbot','CMP','management']},
+  {t:'DCD-Based Joint Sparse Channel Estimation for OFDM',j:'IEEE Access',y:2021,k:['OFDM','channel estimation','signal processing']},
+  {t:'An Agile-Based Integrated Framework for Mobile Application Development',j:'IEEE Access',y:2020,k:['agile','Scrum','mobile']},
+  {t:'Using the SOCIO Chatbot for UML Modelling: A Family of Experiments',j:'IEEE Trans. Soft. Eng.',y:2023,k:['chatbot','UML','experiment']},
+  {t:'Machine Learning for IoT Data Analysis in Smart Buildings',j:'IEEE Access',y:2021,k:['machine learning','IoT','smart building']},
+  {t:'Deep Learning Approaches for Natural Language Processing',j:'IEEE Access',y:2021,k:['deep learning','NLP','BERT']},
+  {t:'Neural Network Optimization Techniques for Edge Computing',j:'IEEE Access',y:2022,k:['neural network','edge computing','optimization']},
+  {t:'IoT Sensor Fusion for Autonomous Vehicle Navigation',j:'IEEE Access',y:2021,k:['IoT','sensor fusion','autonomous']},
+  {t:'Transfer Learning in Medical Image Classification',j:'IEEE Access',y:2022,k:['machine learning','transfer learning','medical']},
+  {t:'Federated Learning for Privacy-Preserving AI Models',j:'IEEE Access',y:2023,k:['machine learning','federated','privacy']},
+  {t:'Convolutional Neural Networks for Industrial Defect Detection',j:'IEEE Access',y:2020,k:['neural network','CNN','defect detection']},
+  {t:'AI-Powered Solar Irradiation Forecasting Models',j:'IEEE Access',y:2021,k:['AI','solar','forecasting']},
+  {t:'Reinforcement Learning for Adaptive Robot Control Systems',j:'IEEE Access',y:2022,k:['machine learning','reinforcement','control']}
+];
+function initScopus(){renderScopus(ARTICLES);}
+function renderScopus(data){
+  var tb=document.getElementById('scopBody');
+  tb.innerHTML=data.map(function(a,i){
+    return '<tr><td style="color:var(--t2);font-size:11px">'+(i+1)+'</td>'
+      +'<td style="max-width:240px;font-size:12px">'+a.t+'</td>'
+      +'<td style="color:var(--t2);white-space:nowrap;font-size:11px">'+a.j+'</td>'
+      +'<td style="color:var(--t2);font-size:11px">'+a.y+'</td>'
+      +'<td>'+a.k.map(function(k){return '<span class="kpill">'+k+'</span>';}).join('')+'</td></tr>';
+  }).join('');
+  document.getElementById('scopCount').textContent='Showing '+data.length+' of '+ARTICLES.length+' articles';
+}
+function filterScopus(){
+  var q=document.getElementById('scopQ').value.toLowerCase();
+  var f=document.getElementById('scopF').value.toLowerCase();
+  renderScopus(ARTICLES.filter(function(a){
+    var h=(a.t+' '+a.k.join(' ')).toLowerCase();
+    return(!q||h.indexOf(q)!==-1)&&(!f||h.indexOf(f)!==-1);
+  }));
+}
+
+function saveWit(){
+  var b=document.getElementById('witBar');
+  b.innerHTML='<div class="sdot"></div>Configuration saved · '+new Date().toLocaleTimeString();
+  setTimeout(function(){b.innerHTML='<div class="sdot"></div>WIT.AI interpreter connected · Config up to date';},3000);
+}
+
+function askLogout(){document.getElementById('loModal').style.display='flex';}
+function closeModal(){document.getElementById('loModal').style.display='none';}
+function doLogout(){
+  closeModal();
+  document.getElementById('emailInp').value='';
+  document.getElementById('passInp').value='';
+  document.getElementById('loginErr').style.display='none';
+  document.getElementById('dashScreen').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  TOPICS=[
+    {name:'Machine learning classification',status:'cr',date:'Today'},
+    {name:'IoT sensor fusion',status:'cr',date:'Today'},
+    {name:'Neural network optimization',status:'cr',date:'Mar 16'},
+    {name:'Climate change mitigation',status:'nr',date:'Yesterday'},
+    {name:'Robotics path planning',status:'nr',date:'Yesterday'},
+    {name:'ML in healthcare diagnostics',status:'sr',date:'Mar 16'}
+  ];
+}
+</script>
+</body>
+</html>
